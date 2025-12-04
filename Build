@@ -1,0 +1,172 @@
+import random
+import string
+
+
+#  GENERADOR DE CONTRASEÑAS
+
+def generar_contraseña(longitud, usar_simbolos=False):
+    letras = string.ascii_letters
+    numeros = string.digits
+    simbolos = "!@#$%&*-_+="
+
+    opciones = letras + numeros
+    if usar_simbolos:
+        opciones += simbolos
+
+    contraseña = ""
+
+    for _ in range(longitud):
+        while True:
+            char = random.choice(opciones)
+
+            if char.isalpha():
+                char = char.upper() if random.choice([True, False]) else char.lower()
+
+            if len(contraseña) == 0 or char != contraseña[-1]:
+                contraseña += char
+                break
+
+    return contraseña
+
+
+
+#  MEDIDOR DE QUE TAN BUENA CONTRASEÑA ES
+
+def medir_fortaleza(contraseña):
+    longitud = len(contraseña)
+
+    tiene_mayus = any(c.isupper() for c in contraseña)
+    tiene_minus = any(c.islower() for c in contraseña)
+    tiene_num = any(c.isdigit() for c in contraseña)
+    tiene_simbolo = any(c in "!@#$%&*-_+=" for c in contraseña)
+
+    puntuacion = 0
+
+    # longitud
+    if longitud >= 12:
+        puntuacion += 2
+    elif longitud >= 9:
+        puntuacion += 1
+
+    # diversidad de caracteres
+    for cond in [tiene_mayus, tiene_minus, tiene_num, tiene_simbolo]:
+        if cond:
+            puntuacion += 1
+
+    # clasificar
+    if puntuacion <= 2:
+        return "Débil"
+    elif puntuacion <= 4:
+        return "Media"
+    elif puntuacion <= 6:
+        return "Fuerte"
+    else:
+        return "Muy fuerte"
+
+
+
+#  MENÚ PRINCIPAL
+
+def mostrar_menu():
+    print("\n=== MENÚ PRINCIPAL ===")
+    print("1. Generar contraseñas")
+    print("2. Configuración")
+    print("3. Ver últimas contraseñas generadas")
+    print("4. Salir\n")
+
+
+def configuracion_actual(longitud, usar_simbolos, cantidad):
+    print("\n--- Configuración actual ---")
+    print(f"Longitud:            {longitud}")
+    print(f"Símbolos incluidos:  {'Sí' if usar_simbolos else 'No'}")
+    print(f"Cantidad a generar:  {cantidad}")
+    print("------------------------------\n")
+
+
+def menu_configuracion(longitud, usar_simbolos, cantidad):
+    while True:
+        configuracion_actual(longitud, usar_simbolos, cantidad)
+        print("1. Cambiar longitud")
+        print("2. Incluir símbolos")
+        print("3. Cambiar cantidad")
+        print("4. Volver")
+        
+        opcion = input("Elige una opción: ")
+
+        if opcion == "1":
+            while True:
+                try:
+                    nueva = int(input("Longitud (7–20): "))
+                    if 7 <= nueva <= 20:
+                        longitud = nueva
+                        break
+                    print("Longitud inválida.")
+                except:
+                    print("Debes ingresar un número.")
+        
+        elif opcion == "2":
+            r = input("¿Incluir símbolos? (s/n): ").lower()
+            if r in ["s", "n"]:
+                usar_simbolos = (r == "s")
+        
+        elif opcion == "3":
+            while True:
+                try:
+                    nueva = int(input("Cantidad (1-10): "))
+                    if 1 <= nueva <= 10:
+                        cantidad = nueva
+                        break
+                    print("Cantidad inválida.")
+                except:
+                    print("Debes ingresar un número.")
+        
+        elif opcion == "4":
+            return longitud, usar_simbolos, cantidad
+        
+        else:
+            print("Opción no válida.")
+
+
+def main():
+    longitud = 10
+    usar_simbolos = False
+    cantidad = 3
+    historial = []
+
+    while True:
+        mostrar_menu()
+        opcion = input("Selecciona una opción: ")
+
+        if opcion == "1":
+            print("\n=== Contraseñas generadas ===")
+            historial.clear()
+
+            for i in range(cantidad):
+                pwd = generar_contraseña(longitud, usar_simbolos)
+                fuerza = medir_fortaleza(pwd)
+                historial.append((pwd, fuerza))
+                print(f"{i+1}. {pwd}  → ({fuerza})")
+
+        elif opcion == "2":
+            longitud, usar_simbolos, cantidad = menu_configuracion(
+                longitud, usar_simbolos, cantidad
+            )
+
+        elif opcion == "3":
+            if not historial:
+                print("\nNo se han generado contraseñas aún.")
+            else:
+                print("\n=== Últimas contraseñas ===")
+                for i, (pwd, fuerza) in enumerate(historial, 1):
+                    print(f"{i}. {pwd}  → ({fuerza})")
+
+        elif opcion == "4":
+            print("Saliendo del programa...")
+            break
+        
+        else:
+            print("Opción inválida.")
+
+
+if __name__ == "__main__":
+    main()
